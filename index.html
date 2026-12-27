@@ -1,574 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sv">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vladimirs Spelsajt</title>
-  <meta name="description" content="Vladimirs Spelsajt – samling av små webbspel du kan spela direkt i webbläsaren.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
-
-  <style>
-  /* ===================== DESIGN (tidigare style.css) ===================== */
-
-  :root {
-    --bg: #0b0d16;
-    --bg-soft: #121629;
-    --line: rgba(255, 255, 255, 0.09);
-    --text: #eef0fa;
-    --muted: #9aa0bd;
-    --accent: #7c5cff;
-    --accent-2: #22d3ee;
-    --radius: 18px;
-  }
-
-  * { box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-
-  a { color: inherit; text-decoration: none; }
-
-  /* --- bakgrundsljus --- */
-  .glow {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(110px);
-    opacity: 0.5;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .glow--a {
-    width: 520px; height: 520px;
-    background: var(--accent);
-    top: -180px; left: -140px;
-  }
-  .glow--b {
-    width: 460px; height: 460px;
-    background: var(--accent-2);
-    top: 220px; right: -180px;
-    opacity: 0.28;
-  }
-
-  /* --- topbar --- */
-  .topbar {
-    position: relative;
-    z-index: 2;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 24px 24px 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
-
-  .brand__mark {
-    width: 38px; height: 38px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: linear-gradient(140deg, var(--accent), var(--accent-2));
-    color: #0b0d16;
-    font-size: 20px;
-    font-weight: 800;
-  }
-
-  .brand__text em {
-    font-style: normal;
-    color: var(--muted);
-    font-weight: 500;
-  }
-
-  .nav {
-    display: flex;
-    gap: 22px;
-    font-size: 0.95rem;
-    color: var(--muted);
-  }
-  .nav a:hover { color: var(--text); }
-
-  /* --- hero --- */
-  main { position: relative; z-index: 1; }
-
-  .hero {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 80px 24px 60px;
-    text-align: center;
-  }
-
-  .hero__title {
-    margin: 0;
-    font-size: clamp(2.4rem, 7vw, 4.4rem);
-    line-height: 1.08;
-    letter-spacing: -1.5px;
-    font-weight: 800;
-  }
-
-  .hero__title-accent {
-    background: linear-gradient(100deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .hero__lead {
-    max-width: 620px;
-    margin: 22px auto 0;
-    color: var(--muted);
-    font-size: 1.08rem;
-  }
-
-  .btn {
-    display: inline-block;
-    padding: 13px 26px;
-    border-radius: 999px;
-    font-weight: 600;
-    border: 1px solid transparent;
-    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
-  }
-  .btn:hover { transform: translateY(-2px); }
-
-  .btn--primary {
-    background: linear-gradient(120deg, var(--accent), var(--accent-2));
-    color: #0b0d16;
-    box-shadow: 0 12px 30px rgba(124, 92, 255, 0.35);
-  }
-
-  /* --- sektioner --- */
-  .section {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 60px 24px;
-  }
-
-  .section__head { margin-bottom: 32px; }
-  .section__head h2 {
-    margin: 0 0 6px;
-    font-size: 1.9rem;
-    letter-spacing: -0.5px;
-  }
-  .section__head p { margin: 0; color: var(--muted); }
-
-  /* --- spelkort --- */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 22px;
-  }
-
-  .card {
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.25s ease;
-  }
-  .card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(124, 92, 255, 0.5);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  }
-
-  .card__art {
-    height: 132px;
-    display: grid;
-    place-items: center;
-    font-size: 3rem;
-  }
-
-  /* Färger på spelkorten – lägg till fler här om du behöver */
-  .card__art--1 { background: linear-gradient(135deg, #1f8a70, #0e3b32); }
-  .card__art--2 { background: linear-gradient(135deg, #7c5cff, #2a1d63); }
-  .card__art--3 { background: linear-gradient(135deg, #ff7a59, #5c2418); }
-  .card__art--4 { background: linear-gradient(135deg, #22d3ee, #0f4b57); }
-  .card__art--5 { background: linear-gradient(135deg, #f2c14e, #5c4413); }
-  .card__art--6 { background: linear-gradient(135deg, #3a3f5c, #1a1d2e); }
-  .card__art--7 { background: linear-gradient(135deg, #e05c8f, #5c1f38); }
-  .card__art--8 { background: linear-gradient(135deg, #5b8def, #1b2f5e); }
-  .card__art--9 { background: linear-gradient(135deg, #6ad46a, #1d4a1d); }
-  .card__art--10 { background: linear-gradient(135deg, #b06cf0, #3a1a56); }
-
-  .card__body { padding: 18px 20px 22px; }
-  .card__body h3 { margin: 0 0 6px; font-size: 1.15rem; }
-  .card__body p { margin: 0 0 14px; color: var(--muted); font-size: 0.93rem; }
-
-  .tag {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(124, 92, 255, 0.16);
-    color: #c3b4ff;
-    font-size: 0.75rem;
-    letter-spacing: 0.3px;
-  }
-  .tag--muted {
-    background: rgba(255, 255, 255, 0.07);
-    color: var(--muted);
-  }
-
-  .card--soon { opacity: 0.72; }
-
-  /* --- om --- */
-  .about__box {
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 34px 32px;
-    max-width: 760px;
-  }
-  .about__box h2 { margin: 0 0 12px; font-size: 1.6rem; }
-  .about__box p { margin: 0 0 14px; color: var(--muted); }
-  .about__box p:last-child { margin-bottom: 0; }
-
-  /* --- footer --- */
-  .footer {
-    position: relative;
-    z-index: 1;
-    border-top: 1px solid var(--line);
-    margin-top: 40px;
-    padding: 26px 24px 40px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 0.88rem;
-  }
-  .footer p { margin: 0; }
-
-  /* --- hemlig kod-ruta --- */
-  .modal {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-  }
-  .modal[hidden] { display: none; }
-
-  .modal__backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(6, 7, 14, 0.75);
-    backdrop-filter: blur(4px);
-  }
-
-  .modal__box {
-    position: relative;
-    width: 100%;
-    max-width: 380px;
-    padding: 32px 30px 28px;
-    border: 1px solid rgba(124, 92, 255, 0.4);
-    border-radius: var(--radius);
-    background: var(--bg-soft);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-    text-align: center;
-    animation: modal-in 0.18s ease-out;
-  }
-
-  @keyframes modal-in {
-    from { opacity: 0; transform: translateY(12px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  .modal__box.skaka { animation: skaka 0.4s ease; }
-
-  @keyframes skaka {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-9px); }
-    40% { transform: translateX(9px); }
-    60% { transform: translateX(-5px); }
-    80% { transform: translateX(5px); }
-  }
-
-  .modal__x {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
-    padding: 4px 8px;
-  }
-  .modal__x:hover { color: var(--text); }
-
-  .modal__titel { margin: 0 0 6px; font-size: 1.4rem; }
-  .modal__text { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; }
-
-  .modal__form { display: grid; gap: 12px; }
-
-  .modal__input {
-    width: 100%;
-    padding: 13px 16px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 1.25rem;
-    letter-spacing: 6px;
-    text-align: center;
-    text-transform: uppercase;
-  }
-  .modal__input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2);
-  }
-  .modal__input::placeholder { letter-spacing: 4px; color: #4a5070; }
-
-  .modal__form .btn { cursor: pointer; font-size: 1rem; }
-
-  .modal__fel {
-    margin: 14px 0 0;
-    color: #ff8080;
-    font-size: 0.88rem;
-  }
-  .modal__fel[hidden] { display: none; }
-
-  /* --- mobil --- */
-  @media (max-width: 600px) {
-    .hero { padding-top: 54px; }
-    .nav { gap: 16px; }
-    .about__box { padding: 26px 22px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; scroll-behavior: auto; }
-  }
-  </style>
-</head>
-<body>
-
-  <div class="glow glow--a" aria-hidden="true"></div>
-  <div class="glow glow--b" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <span class="brand__mark">V</span>
-      <span class="brand__text">Vladimirs <em>Spelsajt</em></span>
-    </a>
-    <nav class="nav">
-      <a href="#spel">Spel</a>
-      <a href="#om">Om</a>
-      <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-  </header>
-
-  <main>
-
-    <section class="hero">
-      <h1 class="hero__title">
-        Välkommen till<br>
-        <span class="hero__title-accent">Vladimirs Spelsajt</span>
-      </h1>
-      <p class="hero__lead">
-        Små spel du kan spela direkt i webbläsaren. Gratis, inget konto.
-      </p>
-    </section>
-
-    <section class="section" id="spel">
-      <div class="section__head">
-        <h2>Spelen</h2>
-        <p>Klicka på ett kort för att spela. Fler spel läggs till efter hand.</p>
-      </div>
-
-      <div class="grid">
-
-        <!-- ===== LÄGG TILL ETT NYTT SPEL: kopiera blocket nedan och byt ut texten =====
-
-        <a class="card" href="LÄNK-TILL-SPELET.html">
-          <div class="card__art card__art--7"><span>🎲</span></div>
-          <div class="card__body">
-            <h3>Spelets namn</h3>
-            <p>En kort mening om vad spelet går ut på.</p>
-            <span class="tag">Kategori</span>
-          </div>
-        </a>
-
-             card__art--1 till --10 = bakgrundsfärg på kortet (färgerna finns i <style> högst upp)
-             <span>🎲</span>        = ikonen, byt mot valfri emoji
-        ========================================================================== -->
-
-        <a class="card" href="snake.html">
-          <div class="card__art card__art--1"><span>🐍</span></div>
-          <div class="card__body">
-            <h3>Snake</h3>
-            <p>Klassikern. Ät, väx och kör inte in i dig själv.</p>
-            <span class="tag">Arkad</span>
-          </div>
-        </a>
-
-        <a class="card" href="nova_strike.html">
-          <div class="card__art card__art--2"><span>🚀</span></div>
-          <div class="card__body">
-            <h3>Nova Strike</h3>
-            <p>flyg genom rymden och skjut ner fiender.</p>
-            <span class="tag">Arkad</span>
-          </div>
-        </a>
-
-        <a class="card" href="platformer deluxe spel.html">
-          <div class="card__art card__art--3"><span>🕹️</span></div>
-          <div class="card__body">
-            <h3>Platformer deluxe</h3>
-            <p>hoppa genom banor samla mynt i mitt första spel.</p>
-            <span class="tag">Platformer</span>
-          </div>
-        </a>
-
-        <a class="card" href="ninja chess.html">
-          <div class="card__art card__art--4"><span>🥷</span></div>
-          <div class="card__body">
-            <h3>Ninja Chess</h3>
-            <p>Utmana ninja AI på episk schack match.</p>
-            <span class="tag">Schack</span>
-          </div>
-        </a>
-
-        <a class="card" href="cube.html">
-          <div class="card__art card__art--5"><span>🟨</span></div>
-          <div class="card__body">
-            <h3>Cube dash</h3>
-            <p>Hoppa över spikar landa på kuber men krocka inte med nått.</p>
-            <span class="tag">Geometry dash</span>
-          </div>
-        </a>
-
-        <a class="card card--soon" href="#spel">
-          <div class="card__art card__art--6"><span>✨</span></div>
-          <div class="card__body">
-            <h3>Nytt spel</h3>
-            <p>Under uppbyggnad. Kika tillbaka snart.</p>
-            <span class="tag tag--muted">Kommer snart</span>
-          </div>
-        </a>
-
-      </div>
-    </section>
-
-    <section class="section about" id="om">
-      <div class="about__box">
-        <h2>Om sajten</h2>
-        <p>
-          Vladimirs Spelsajt är ett hobbyprojekt. Alla spel körs helt i din webbläsare –
-          ingen installation, inga konton och inget som sparas någon annanstans än lokalt hos dig.
-        </p>
-        <p>
-          Sidan är byggd med ren HTML, CSS och JavaScript och ligger på GitHub Pages.
-          Har du ett spelförslag? Öppna gärna ett issue i repot.
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="footer">
-    <p>© <span id="ar">2026</span> Gjord av Vladimir</p>
-  </footer>
-
-  <!-- Hemlig kod: öppnas med tangenten G -->
-  <div class="modal" id="kodModal" hidden>
-    <div class="modal__backdrop" data-stang></div>
-    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="kodTitel">
-      <button class="modal__x" type="button" data-stang aria-label="Stäng">×</button>
-      <h2 class="modal__titel" id="kodTitel">Hemlig kod</h2>
-      <p class="modal__text">Skriv in koden för att komma vidare.</p>
-      <form class="modal__form" id="kodForm" autocomplete="off">
-        <input class="modal__input" id="kodInput" type="text" placeholder="? ? ? ?" maxlength="10" aria-label="Hemlig kod">
-        <button class="btn btn--primary" type="submit">Lås upp</button>
-      </form>
-      <p class="modal__fel" id="kodFel" role="alert" hidden>Fel kod. Försök igen.</p>
-    </div>
-  </div>
-
-  <script>
-  /* ===================== SKRIPT (tidigare script.js) ===================== */
-
-  // Byt till namnet på din hemliga sida om den heter något annat.
-  var HEMLIG_SIDA = 'ChatGPT Image 23 aug. 2026 12_49_46.png';
-  var HEMLIG_KOD = 'legolas';
-
-  document.getElementById('ar').textContent = new Date().getFullYear();
-
-  var modal = document.getElementById('kodModal');
-  var form = document.getElementById('kodForm');
-  var input = document.getElementById('kodInput');
-  var fel = document.getElementById('kodFel');
-
-  function oppnaModal() {
-    modal.hidden = false;
-    fel.hidden = true;
-    input.value = '';
-    input.focus();
-  }
-
-  function stangModal() {
-    modal.hidden = true;
-  }
-
-  // Tryck G för att öppna rutan (men inte medan man skriver i ett fält).
-  document.addEventListener('keydown', function (e) {
-    var skriverText = /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.isContentEditable;
-
-    if (e.key === 'Escape' && !modal.hidden) {
-      stangModal();
-      return;
-    }
-
-    if (skriverText || e.ctrlKey || e.altKey || e.metaKey) return;
-
-    if (e.key === 'g' || e.key === 'G') {
-      if (modal.hidden) {
-        e.preventDefault();
-        oppnaModal();
-      }
-    }
-  });
-
-  // Stäng via krysset eller genom att klicka utanför rutan.
-  Array.prototype.forEach.call(modal.querySelectorAll('[data-stang]'), function (el) {
-    el.addEventListener('click', stangModal);
-  });
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    if (input.value.trim().toUpperCase() === HEMLIG_KOD) {
-      window.location.href = ChatGPT Image 23 aug. 2026 12_49_46.png;
-    } else {
-      fel.hidden = false;
-      input.value = '';
-      input.focus();
-      modal.querySelector('.modal__box').classList.remove('skaka');
-      void modal.querySelector('.modal__box').offsetWidth; // starta om animationen
-      modal.querySelector('.modal__box').classList.add('skaka');
-    }
-  });
-
-  input.addEventListener('input', function () {
-    fel.hidden = true;
-  });
-  </script>
-
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vladimirs Spelsajt</title>
+<style>
+@font-face{font-family:Pixel;src:url(jersey.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#0c0917;color:white;font:16px system-ui,sans-serif}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,input{font:inherit}
+button{border:none;background:none;padding:0}
+a:focus-visible,button:focus-visible{outline:3px solid #ffc458;outline-offset:4px}
+.wrap{width:min(88%,1300px);margin:auto}
+header{background:#100c20;border-bottom:1px solid #392749}
+nav,.brand,.links,.cta,.heading,.info,footer{display:flex;align-items:center}
+nav,footer,.info{justify-content:space-between}
+nav{height:72px}
+.brand{font:30px Pixel;gap:12px}
+.brand span span{color:#ff8640}
+.links{gap:32px;font-size:15px;font-weight:650}
+.links a:hover,.links button:hover{color:#ff994e}
+.github{display:flex;align-items:center;gap:7px}
+.hero{position:relative;isolation:isolate;height:clamp(455px,37vw,645px);display:flex;align-items:center;overflow:hidden}
+.sky{position:absolute;inset:0;background:url(volcano.png) center center/cover;z-index:-3}
+.hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c0917,transparent 19%),linear-gradient(90deg,#09061b99,transparent 62%)}
+h1{font:clamp(94px,8.35vw,149px)/.73 Pixel;margin:0;letter-spacing:1px;filter:drop-shadow(0 5px #4c284f) drop-shadow(0 4px #0f081c)}
+h1 span{display:block;color:#ff8834;background:linear-gradient(#ffda63 12%,#ff962d 48%,#ff6428 71%,#ff411e);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px #a4291c)}
+.hero p{margin:25px 0;font-weight:500;line-height:1.55;text-shadow:0 2px 4px black;font-size:clamp(16px,1.28vw,21px)}
+.cta{gap:11px;background:linear-gradient(#ff8c35,#ff5724);border:2px solid #ffa54d;border-radius:10px;padding:13px 22px;box-shadow:0 5px #a22d1e,0 8px 18px #12092399;font-weight:800;text-shadow:0 1px 3px #a83212}
+.cta:hover{filter:brightness(1.12)}
+.cta:active{transform:translateY(3px)}
+.heading{gap:14px;margin:17px 0 20px}
+h2{font:42px/1 Pixel;margin:0}
+.heading:after{content:'';height:1px;background:#332744;flex:1}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,1.4vw,25px)}
+.card{background:#1b162c;border-radius:15px;overflow:hidden;border:1px solid #3c304e;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-5px);border-color:#ff8635}
+.art{aspect-ratio:1.5;background:url(games.png) var(--x) var(--y)/202% 303%}
+.info{padding:15px 7%;gap:3px}
+h3{margin:0 0 5px;font:700 clamp(14px,1.22vw,19px) system-ui;letter-spacing:-.4px}
+small{color:#bcb3d3;font-size:13px}
+.play{border-radius:50%;background:#352945;width:30px;height:30px;flex:none;display:grid;place-items:center}
+.play:before{content:'';border:5px solid transparent;border-left:8px solid white;margin-left:8px}
+.card:hover .play{background:#ff6527}
+footer{margin-top:42px;padding:23px 0;border-top:1px solid #30253f;color:#aba1bf;font-size:14px}
+dialog{background:#201631;color:white;width:min(90%,460px);border:1px solid #634874;border-radius:16px;padding:30px;line-height:1.65}
+dialog::backdrop{background:#04020ac9}
+.close{position:absolute;right:19px;top:8px;font-size:30px}
+input{width:100%;padding:12px;margin:16px 0;border-radius:8px;border:0}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(3,1fr)}.sky{background-position:62% center}h3{font-size:17px}}
+@media(max-width:730px){
+nav{height:60px}.brand{font-size:23px;gap:7px}.brand svg{width:32px}.links{gap:14px;font-size:14px}.github span,.links a:first-child{display:none}
+.hero .wrap{margin-block:0}.hero{height:515px;align-items:end;padding-bottom:38px}.sky{background-size:auto 355px;background-position:79% top;background-repeat:no-repeat}
+.hero:after{background:linear-gradient(transparent 27%,#0c091780 47%,#0c0917 69%)}
+h1{font-size:clamp(68px,17vw,86px)}.hero p{margin:20px 0 16px;font-size:15px;max-width:330px}.cta{padding:11px 15px;font-size:15px}
+.grid{grid-template-columns:repeat(2,1fr)}.info{padding:12px 8px}.play{display:none}h3{font-size:14px}.wrap{width:91%}.heading{margin:8px 0 16px}h2{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+<header><nav class="wrap">
+<a class="brand" href="./index.html"><svg width="44" height="32" viewBox="0 0 22 16" aria-hidden="true"><path fill="#ff722d" d="M3 1h5v1h6V1h5v2h2v5h1v6h-2v1h-3v-2h-2v-2H7v2H5v2H2v-1H0V8h1V3h2z"/><path fill="#160d26" d="M5 4h2v2h2v2H7v2H5V8H3V6h2zm9 3h2v2h-2zm3-3h2v2h-2z"/></svg><span>Vladimirs <span>Spelsajt</span></span></a>
+<div class="links"><a href="#spel">Spel</a><button onclick="about.showModal()">Om sajten</button><a class="github" href="https://github.com/codergame-lab/vladimir" aria-label="GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.3c0 .32.22.69.83.57A12 12 0 0 0 12 0Z"/></svg><span>GitHub</span> ↗</a></div>
+</nav></header>
+<main>
+<section class="hero"><div class="sky"></div>
+<div class="wrap"><h1>VLADIMIRS <span>SPELSAJT</span></h1>
+<p>Spela direkt i webbläsaren. Gratis, utan konto.</p>
+<button class="cta" id="random"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h3c6 0 7 14 14 14h3m-3-3 3 3-3 3M2 19h3q2 0 4-3m5-9q2-2 5-2h3m-3-3 3 3-3 3"/></svg>Slumpa spel</button></div>
+</section>
+<section class="wrap" id="spel"><div class="heading"><svg width="26" height="30" viewBox="0 0 13 15" aria-hidden="true"><path fill="#ff6324" d="M5 0h2v2h2v2h1v3h1V5h1v2h1v5h-2v2H9v1H4v-1H2v-2H0V8h1V6h2v2h1V5h2V2H5z"/><path fill="#ffcf49" d="M6 7h1v2h2v2h1v2H9v1H8v1H5v-1H4v-1H3v-2h2V9h1z"/></svg><h2>Alla spel</h2></div><div class="grid"></div>
+<footer>© 2026 Vladimir<button onclick="about.showModal()">Om sajten</button></footer></section></main>
+<dialog id="about"><button class="close" aria-label="Stäng">×</button><h2>Om sajten</h2><p>Vladimirs Spelsajt är mitt hobbyprojekt. Här kan du spela mina spel gratis direkt i webbläsaren, utan konto eller installation.</p>Har du en spelidé? <a href="https://github.com/codergame-lab/vladimir/issues"><u>Tipsa mig på GitHub</u></a>.</dialog>
+<dialog id="secret"><button class="close" aria-label="Stäng">×</button><h2>Hemlig kod</h2><form><input type="password" aria-label="Kod" required placeholder="Skriv in koden"><button class="cta">Lås upp</button><p role="alert"></p></form></dialog>
+<script>
+const base='https://codergame-lab.github.io/vladimir/';
+const games=[
+ ['Snake','Arkad','snake.html'],['Nova Strike','Arkad','nova_strike.html'],
+ ['Platformer Deluxe','Plattform','platformer deluxe spel.html'],
+ ['Ninja Chess','Schack','ninja chess.html'],['Cube Dash','Precision','cube.html']
+];
+document.querySelector('.grid').innerHTML=games.map(([name,type,url],i)=>
+ '<a class="card" href="'+base+url+'"><div class="art" style="--x:'+(i%2*100)+'%;--y:'+Math.floor(i/2)*50+'%"></div><div class="info"><div><h3>'+name+'</h3><small>'+type+'</small></div><span class="play"></span></div></a>').join('');
+document.querySelector('#random').onclick=()=>location.href=base+games[Math.floor(Math.random()*games.length)][2];
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.matches('.close'))d.close()});
+document.onkeydown=e=>{if(!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='g')secret.showModal()};
+secret.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ if(e.target.elements[0].value.trim().toLowerCase()==='legolas')location.href=base+'hemlig sida.html';
+ else secret.querySelector('p').textContent='Fel kod. Försök igen.';
+};
+</script>
 </html>
