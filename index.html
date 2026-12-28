@@ -57,6 +57,7 @@ h1{font-size:clamp(68px,17vw,86px)}.hero p{margin:20px 0 16px;font-size:15px;max
 .grid{grid-template-columns:repeat(2,1fr)}.info{padding:12px 8px}.play{display:none}h3{font-size:14px}.wrap{width:91%}.heading{margin:8px 0 16px}h2{font-size:36px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
+<link rel="stylesheet" href="kontor.css">
 <header><nav class="wrap">
 <a class="brand" href="./index.html"><svg width="44" height="32" viewBox="0 0 22 16" aria-hidden="true"><path fill="#ff722d" d="M3 1h5v1h6V1h5v2h2v5h1v6h-2v1h-3v-2h-2v-2H7v2H5v2H2v-1H0V8h1V3h2z"/><path fill="#160d26" d="M5 4h2v2h2v2H7v2H5V8H3V6h2zm9 3h2v2h-2zm3-3h2v2h-2z"/></svg><span>Vladimirs <span>Spelsajt</span></span></a>
 <div class="links"><a href="#spel">Spel</a><button onclick="about.showModal()">Om sajten</button><a class="github" href="https://github.com/codergame-lab/vladimir" aria-label="GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.49 5.92.43.37.82 1.1.82 2.22v3.3c0 .32.22.69.83.57A12 12 0 0 0 12 0Z"/></svg><span>GitHub</span> ↗</a></div>
@@ -70,23 +71,90 @@ h1{font-size:clamp(68px,17vw,86px)}.hero p{margin:20px 0 16px;font-size:15px;max
 <section class="wrap" id="spel"><div class="heading"><svg width="26" height="30" viewBox="0 0 13 15" aria-hidden="true"><path fill="#ff6324" d="M5 0h2v2h2v2h1v3h1V5h1v2h1v5h-2v2H9v1H4v-1H2v-2H0V8h1V6h2v2h1V5h2V2H5z"/><path fill="#ffcf49" d="M6 7h1v2h2v2h1v2H9v1H8v1H5v-1H4v-1H3v-2h2V9h1z"/></svg><h2>Alla spel</h2></div><div class="grid"></div>
 <footer>© 2026 Vladimir<button onclick="about.showModal()">Om sajten</button></footer></section></main>
 <dialog id="about"><button class="close" aria-label="Stäng">×</button><h2>Om sajten</h2><p>Vladimirs Spelsajt är mitt hobbyprojekt. Här kan du spela mina spel gratis direkt i webbläsaren, utan konto eller installation.</p>Har du en spelidé? <a href="https://github.com/codergame-lab/vladimir/issues"><u>Tipsa mig på GitHub</u></a>.</dialog>
-<dialog id="secret"><button class="close" aria-label="Stäng">×</button><h2>Hemlig kod</h2><form><input type="password" aria-label="Kod" required placeholder="Skriv in koden"><button class="cta">Lås upp</button><p role="alert"></p></form></dialog>
+<dialog id="secret"><button class="close" aria-label="Stäng">×</button><h2>Hemlig kod</h2><form><input type="password" aria-label="Kod" required placeholder="Skriv in koden"><button>Lås upp</button><p role="alert"></p></form></dialog>
+<dialog id="office" aria-labelledby="office-title">
+ <div class="station">
+  <svg width="36" height="30" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M6 1h4v1h4V1h4v3h1v3h3v2H2V7h3V4h1zM4 10h16v4h-2v2h-4v-2h-1v-2h-2v2h-1v2H6v-2H4zM0 19v-3h3v-2l5 6H0zm24 0v-3h-3v-2l-5 6h8z"/></svg>
+  <strong>BAS G-01</strong><time></time>
+  <button class="close-office" autofocus>← Lämna basen</button>
+ </div>
+ <div class="briefing">
+  <span class="stamp">TOPPHEMLIGT</span>
+  <h2 id="office-title">HEMLIGA <span>BASEN</span></h2>
+  <button class="launch" aria-haspopup="dialog">Välj uppdrag</button>
+ </div>
+ <button class="monitor" aria-label="Öppna uppdragsmenyn" aria-haspopup="dialog" title="Välj uppdrag"></button>
+</dialog>
+<dialog id="missions" aria-labelledby="mission-title">
+ <button class="close" aria-label="Tillbaka till kontoret">×</button>
+ <small>BAS G-01 // AGENTTERMINAL</small>
+ <h2 id="mission-title">Välj uppdrag</h2>
+ <a href="agent.html" target="_blank" rel="noopener">
+  <b>01</b><span><small>Nytt spel // Överlevnad</small><strong>Operation Nollpunkt</strong>Överlev monstervågorna i forskningsbasen.</span>
+ </a>
+ <a href="https://codergame-lab.github.io/vladimir/flappy_secret_agent.html" target="_blank" rel="noopener">
+  <b>02</b><span><small>Secret Agent Flight</small><strong>Nattflygning</strong>Flyg genom fem öppningar utan att krascha.</span>
+ </a>
+ <a href="snake.html" target="_blank" rel="noopener">
+  <b>03</b><span><small>Snake</small><strong>Operation Kobra</strong>Samla 15 poäng i en enda runda.</span>
+ </a>
+ <a href="molnsprang.html" target="_blank" rel="noopener">
+  <b>04</b><span><small>Molnsprång</small><strong>Flykt över molnen</strong>Hoppa mellan öarna och nå portalen.</span>
+ </a>
+ <a href="ninja chess.html" target="_blank" rel="noopener">
+  <b>05</b><span><small>Ninja Chess</small><strong>Kungafällan</strong>Sätt datorns kung i schackmatt.</span>
+ </a>
+ <div>Uppdrag öppnas i en ny flik.</div>
+</dialog>
 <script>
 const base='https://codergame-lab.github.io/vladimir/';
+const gameUrl=url=>['ninja chess.html','snake.html'].includes(url)?url:base+url;
 const games=[
  ['Snake','Arkad','snake.html'],['Nova Strike','Arkad','nova_strike.html'],
  ['Molnsprång','Plattform','platformer deluxe spel.html'],
  ['Ninja Chess','Schack','ninja chess.html'],['Cube Dash','Precision','cube.html']
 ];
 document.querySelector('.grid').innerHTML=games.map(([name,type,url],i)=>
- '<a class="card" href="'+base+url+'"><div class="art" style="--x:'+(i%2*100)+'%;--y:'+Math.floor(i/2)*50+'%"></div><div class="info"><div><h3>'+name+'</h3><small>'+type+'</small></div><span class="play"></span></div></a>').join('');
-document.querySelector('#random').onclick=()=>location.href=base+games[Math.floor(Math.random()*games.length)][2];
-document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.matches('.close'))d.close()});
-document.onkeydown=e=>{if(!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='g')secret.showModal()};
+ '<a class="card" href="'+gameUrl(url)+'"><div class="art" style="--x:'+(i%2*100)+'%;--y:'+Math.floor(i/2)*50+'%"></div><div class="info"><div><h3>'+name+'</h3><small>'+type+'</small></div><span class="play"></span></div></a>').join('');
+document.querySelector('#random').onclick=()=>location.href=gameUrl(games[Math.floor(Math.random()*games.length)][2]);
+const secret=document.querySelector('#secret');
+const office=document.querySelector('#office');
+const code=secret.querySelector('input');
+const errorMessage=secret.querySelector('p');
+document.querySelectorAll('#about,#secret,#missions').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.matches('.close'))d.close()});
+document.onkeydown=e=>{
+ if(!document.querySelector('dialog[open]')&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='g'){
+  e.preventDefault();
+  secret.showModal();
+  code.focus();
+ }
+};
+secret.onclose=()=>{code.value='';errorMessage.textContent=''};
+code.oninput=()=>errorMessage.textContent='';
+const clock=office.querySelector('time');
+const tick=()=>clock.textContent=new Date().toLocaleTimeString('sv-SE');
+let timer;
+office.querySelector('.close-office').onclick=()=>office.close();
+office.onclose=()=>clearInterval(timer);
+const missions=document.querySelector('#missions');
+office.querySelectorAll('.monitor,.launch').forEach(button=>{
+ button.onclick=()=>{
+  missions.showModal();
+  missions.scrollTop=0;
+ };
+});
 secret.querySelector('form').onsubmit=e=>{
  e.preventDefault();
- if(e.target.elements[0].value.trim().toLowerCase()==='legolas')location.href=base+'hemlig sida.html';
- else secret.querySelector('p').textContent='Fel kod. Försök igen.';
+ if(code.value.normalize()!=='koden'){
+  errorMessage.textContent='Fel kod. Försök igen.';
+  code.select();
+  return;
+ }
+ secret.close();
+ tick();
+ timer=setInterval(tick,1000);
+ office.showModal();
+ office.scrollTop=0;
 };
 </script>
 </html>

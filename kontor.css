@@ -1,0 +1,74 @@
+html:has(#office[open]){overflow:hidden}
+#office,#secret{
+ --mint:#68ffad;
+ background:#070e14;color:#f5fff7;border:1px solid #396251;border-radius:4px;
+ font:14px/1.5 "Courier New",monospace
+}
+#secret h2{color:var(--mint)}
+#secret input{background:#101f23;color:white;border:1px solid #467565;border-radius:3px;outline-color:var(--mint)}
+#secret p{color:#ffa988;margin-bottom:0}
+#secret p:empty{display:none}
+#office{
+ width:100%;height:100%;max-width:none;max-height:none;padding:0;border:none;border-radius:0;
+ background:#050912
+}
+#office[open]{display:flex;flex-direction:column}
+#office::backdrop{background:#050912}
+.station{
+ display:flex;align-items:center;gap:14px;padding:18px 5%;background:#060d14ed;
+ border-bottom:1px solid #a6ffd62b;font-weight:bold;letter-spacing:1px
+}
+.station strong{font:29px Pixel;letter-spacing:2px}
+.station svg{color:var(--mint)}
+.station time{margin-left:auto;color:var(--mint);letter-spacing:2px}
+.station time:before{content:'';display:inline-block;width:7px;height:7px;background:currentColor;box-shadow:0 0 9px;margin:0 10px 1px 0}
+.station button{border-left:1px solid #ffffff40;padding:4px 0 4px 24px;margin-left:10px}
+.station button:hover{color:var(--mint)}
+.briefing{margin:auto 0;padding:48px 6%;text-shadow:0 3px 7px #020508}
+.stamp{display:inline-block;transform:rotate(-4deg);border:2px solid;padding:3px 10px;color:#ffad5c;font-weight:bold;letter-spacing:3px}
+#office h2{font-size:clamp(80px,min(9.4vw,16vh),180px);line-height:.75;margin:28px 0 34px;text-shadow:0 5px #253441,0 8px #030713}
+#office h2 span{display:block;color:var(--mint);text-shadow:0 5px #186044,0 8px #030713}
+.launch,#secret form button{display:inline-flex;align-items:center;gap:14px;background:var(--mint);color:#061b17;font:26px Pixel;padding:12px 23px;border-radius:3px;box-shadow:0 5px #168452;text-shadow:none}
+.launch:hover,#secret form button:hover{background:#a1ffce}
+.launch:before{content:'';border:8px solid transparent;border-left:12px solid;margin-right:-6px}
+#office[open]{
+ --w:max(100vw,177.7dvh);
+ --h:max(56.28vw,100dvh);
+ background-image:linear-gradient(90deg,#030710d9,#03081066 38%,transparent 55%),url(kontor.png);
+ background-position:61% center;background-size:cover
+}
+.monitor{position:absolute;left:calc(61% - var(--w)*.065);top:calc(50% - var(--h)*.11);width:calc(var(--w)*.19);height:calc(var(--h)*.22);border-radius:8%}
+.monitor:hover,.monitor:focus-visible{box-shadow:0 0 30px #51ff8180,inset 0 0 24px #51ff8199;outline:2px solid var(--mint)}
+@media(max-aspect-ratio:6/5){
+ #office[open]{background:linear-gradient(transparent 65vw,#050912 100vw),url(kontor.png) 78% top/auto 100vw no-repeat,#050912}
+ .monitor{left:37vw;top:39vw;width:34vw;height:22vw}
+ .briefing{margin:0;padding:0 7% 42px;position:absolute;top:74vw;width:100%}
+ #office h2{font-size:clamp(68px,16vw,110px);margin:18px 0 24px}
+ .station{padding:12px 4%;gap:8px;font-size:12px}
+ .station strong{font-size:21px}
+ .station button{padding-left:10px;margin-left:0}
+ .station time{letter-spacing:0}
+ .stamp{font-size:11px}
+}
+@media(max-width:415px){.station time{display:none}.station button{margin-left:auto}}
+@media(max-height:500px) and (min-aspect-ratio:6/5){
+ .station{padding-block:6px}
+ .briefing{padding-block:20px}
+ #office h2{font-size:60px;margin:15px 0}
+ .launch{padding:6px 14px}
+}
+#missions{
+ width:min(94%,560px);max-height:92dvh;padding:clamp(16px,4vw,32px);
+ background:repeating-linear-gradient(#03100c33 0 1px,transparent 1px 4px),#071b17;
+ border:2px solid #489d74;border-radius:8px;box-shadow:0 0 50px #35fc831a;
+ color:#d5eee3;font:15px/1.4 system-ui
+}
+#missions::backdrop{background:#010a0bc9;backdrop-filter:blur(4px)}
+#missions small{color:#71ffb4;letter-spacing:1px;font:bold 12px monospace;text-transform:uppercase}
+#missions h2{margin:6px 0 18px;font-size:48px}
+#missions a{display:flex;align-items:center;gap:4%;padding:12px 3%;margin-top:10px;border:1px solid #32624e;background:#112d25;border-radius:4px}
+#missions b{font:32px Pixel;color:#71ffb4}
+#missions strong{display:block;color:white;font:29px/1 Pixel;margin:2px 0 4px}
+#missions a:after{content:'↗';margin-left:auto;color:#71ffb4;font-size:22px}
+#missions a:hover,#missions a:focus-visible{background:#194934;border-color:#71ffb4}
+#missions div{text-align:center;margin-top:16px;color:#afd3ca;font-size:13px}
