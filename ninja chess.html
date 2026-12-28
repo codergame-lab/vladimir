@@ -137,6 +137,11 @@ select{width:100%;background:#251940}
 .primary{background:linear-gradient(#b245ef,#7924ce);border-color:#d989ff;box-shadow:0 3px #4c1580}
 #quit{background:none;border:0;color:#d5bfec;font-size:13px;padding:3px}
 dialog{color:white;padding:25px;max-width:95vw;text-align:center}
+#settings[hidden]{display:none}
+#settings label{font-size:13px;color:#e5ccff;font-weight:650}
+#settings select{display:block;margin-top:4px;color:white;font-size:15px}
+dialog div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+dialog>img{width:90px;height:90px;margin-bottom:12px}
 dialog::backdrop{background:#080317bb}
 h2{font-size:38px;margin-bottom:24px}
 dialog img{width:50px;height:50px}
@@ -148,6 +153,7 @@ aside,section{display:contents}
 header{order:-2;width:100%;height:96px;border-radius:12px;background-position:center,right 45%}
 #status{order:-1;background:#170c2de6;border-radius:8px;padding:2px 12px;font-size:25px}
 #board,#pieces,.row{width:100%}
+#settings{background:#140e29ee;padding:10px;border-radius:10px}
 #pieces{padding:12px;background:#140e29ee;border-radius:10px}
 #quit{background:#140e29;padding:10px 30px}
 .cell small{font-size:8px}
@@ -161,13 +167,17 @@ header{order:-2;width:100%;height:96px;border-radius:12px;background-position:ce
 <section>
 <div id="status" role="status"></div>
 <select id="mode" aria-label="Spelläge"><option>Mot datorn</option><option>Två spelare</option></select>
+<div id="settings" class="row">
+<label>Svårighetsgrad<select id="level"><option value="1">Lätt</option><option value="2" selected>Normal</option><option value="3">Svår</option></select></label>
+<label>Din färg<select id="side"><option value="w">Vit</option><option value="b">Svart</option></select></label>
+</div>
 <div id="pieces"></div>
 <div class="row"><button id="restart" class="primary">Nytt parti</button><button id="undo">↶ Ångra</button></div>
 <button id="quit">Ge upp</button>
 </section>
 </aside>
 </main>
-<dialog><h2></h2><div></div></dialog>
+<dialog aria-labelledby="question"><h2 id="question"></h2><div></div></dialog>
 <script>/*Copyright (c) 2020, Jeff Hlywa (jhlywa@gmail.com)
 All rights reserved.
 
@@ -206,8 +216,11 @@ const icon=(type,color='w')=>`<img class="${type}" alt="" src="${sprites[color+t
 $('#pieces').innerHTML=Object.entries(roles).map(([type,[name,role]])=>
  `<div class="unit">${icon(type)}<div>${name}<small>${role}</small></div></div>`).join('')
 let chosen=null, moves=[], timer, resigned=false, solo=true
-mode.selectedIndex=0
-const computer=()=>solo && game.turn()==='b'
+let human='w'
+const level=$('#level'), side=$('#side')
+const computer=()=>solo && game.turn()!==human
+const flipped=()=>solo && human==='b'
+const canUndo=()=>game.history().length>(flipped()?1:0)
 const finished=()=>resigned || game.game_over()
 function choose(square){
  chosen=square
@@ -220,14 +233,17 @@ function draw(){
  let message=solo?(computer()?'Datorn tänker…':'Din tur'):(turn==='w'?'Vits tur':'Svarts tur')
  if(check)message='Schack! '+message
  if(over){
-   const winner=solo?(turn==='w'?'Datorn vann':'Du vann'):(turn==='w'?'Svart vann':'Vit vann')
+   const winner=solo?(computer()?'Du vann':'Datorn vann'):(turn==='w'?'Svart vann':'Vit vann')
    message=resigned?winner:game.in_checkmate()?winner+' · Matt':game.in_stalemate()?'Patt · Remi':'Remi'
  }
  $('#status').innerHTML=icon('p',over && (resigned||game.in_checkmate())?(turn==='w'?'b':'w'):turn)+message
  $('#quit').disabled=over||computer()
- $('#undo').disabled=!last||resigned
+ $('#undo').disabled=!canUndo()||resigned
  board.replaceChildren()
- game.board().flat().forEach((piece,i)=>{
+ const cells=game.board().flat()
+ if(flipped())cells.reverse()
+ cells.forEach((piece,index)=>{
+   const i=flipped()?63-index:index
    const rank=8-Math.floor(i/8),file='abcdefgh'[i%8],square=file+rank
    const cell=document.createElement('button')
    cell.className='cell'+((rank+i)%2?' dark':'')
@@ -238,10 +254,15 @@ function draw(){
    const label=piece?(piece.color==='w'?'Vit ':'Svart ')+roles[piece.type].join(' · '):'Tom'
    cell.title=square+' · '+label
    cell.setAttribute('aria-label',cell.title)
-   cell.innerHTML=(file==='a'?'<small>'+rank+'</small>':'')+(rank===1?'<small class="file">'+file+'</small>':'')+(piece?icon(piece.type,piece.color):'')
+   cell.innerHTML=(index%8===0?'<small>'+rank+'</small>':'')+(index>=56?'<small class="file">'+file+'</small>':'')+(piece?icon(piece.type,piece.color):'')
    cell.onclick=()=>clickSquare(square,piece)
    board.append(cell)
  })
+ if(over){
+   const winner=resigned||game.in_checkmate()?(turn==='w'?'b':'w'):null
+   ask(message,[['Nytt parti',()=>reset()]],'Visa brädet')
+   if(winner)dialog.insertAdjacentHTML('afterbegin',icon('k',winner))
+ }
 }
 function clickSquare(square,piece){
  if(computer()||finished())return
@@ -254,32 +275,62 @@ function clickSquare(square,piece){
 function play(move){
  game.move(move)
  choose(null)
- if(computer()&&!finished())timer=setTimeout(aiMove,480)
+ schedule()
 }
-const value={p:1,n:3,b:3,r:5,q:9,k:0}
+function schedule(){
+ clearTimeout(timer)
+ if(computer()&&!finished()&&!dialog.open)timer=setTimeout(aiMove,420)
+}
+const value={p:1,n:3.1,b:3.3,r:5,q:9,k:0}
 function gain(move){
  return (value[move.captured]||0)+(move.promotion?value[move.promotion]-1:0)
 }
-function aiMove(){
- let best=-Infinity, pick
- for(const move of game.moves({verbose:true})){
-   game.move(move)
-   const replies=game.moves({verbose:true})
-   const risk=Math.max(0,...replies.map(reply=>reply.san.endsWith('#')?100:gain(reply)))
-   let score=gain(move)-risk+Math.random()*.55
-   if(game.in_checkmate())score=1000
-   else if(game.in_check())score+=.2
-   if(/^[c-f][4-6]$/.test(move.to))score+=.25
+function priority(m){
+ return m.san.endsWith('#')?100:gain(m)+(m.san.endsWith('+')?.3:0)
+}
+function merit(m){
+ const center=s=>Math.abs(s.charCodeAt(0)-100.5)+Math.abs(Number(s[1])-4.5)
+ const position='npb'.includes(m.piece)?(center(m.from)-center(m.to))*.055:0
+ return gain(m)+position+(m.san.startsWith('O-O')?.4:0)
+}
+// Compare the best replies from the side to move, pruning inferior lines.
+function search(depth,alpha,beta){
+ const options=game.moves({verbose:true}).sort((a,b)=>priority(b)-priority(a))
+ if(!options.length)return game.in_check()?-1000-depth:0
+ if(game.insufficient_material())return 0
+ if(!depth)return priority(options[0])===100?1000:gain(options[0])
+ let best=-Infinity
+ for(const m of options){
+   const bonus=merit(m)
+   game.move(m)
+   const score=bonus-search(depth-1,bonus-beta,bonus-alpha)
    game.undo()
-   if(score>best){best=score;pick=move}
+   best=Math.max(best,score)
+   alpha=Math.max(alpha,best)
+   if(alpha>=beta)break
+ }
+ return best
+}
+function aiMove(){
+ const options=game.moves({verbose:true})
+ if(level.value==='1')return play(options[Math.floor(Math.random()*options.length)])
+ let best=-Infinity,pick
+ for(const m of options.sort((a,b)=>priority(b)-priority(a))){
+   const bonus=merit(m)+Math.random()*(level.value==='2'?.48:.045)
+   game.move(m)
+   const score=game.in_draw()?0:bonus-search(level.value==='3'?2:0,-Infinity,bonus-best)
+   game.undo()
+   if(score>best){best=score;pick=m}
  }
  play(pick)
 }
-function ask(title,options){
+function ask(title,options,cancel='Avbryt'){
+ clearTimeout(timer)
+ dialog.querySelector('img')?.remove()
  dialog.querySelector('h2').textContent=title
  const box=dialog.querySelector('div')
  box.replaceChildren()
- for(const [label,action,name] of [...options,['Avbryt',()=>{}]]){
+ for(const [label,action,name] of [...options,[cancel,()=>{}]]){
    const button=document.createElement('button')
    button.innerHTML=label
    if(name)button.setAttribute('aria-label',name)
@@ -288,22 +339,32 @@ function ask(title,options){
  }
  dialog.showModal()
 }
-function reset(next=solo){
+dialog.onclose=schedule
+function reset(next=solo,color=human){
  clearTimeout(timer)
  solo=next
+ human=color
  mode.selectedIndex=solo?0:1
+ side.value=human
+ $('#settings').hidden=!solo
  game.reset()
  resigned=false
  choose(null)
+ schedule()
 }
-function restart(next){
- if(game.history().length&&!finished())ask('Starta nytt parti?',[['Ja, börja om',()=>reset(next)]])
- else reset(next)
+function restart(next,color=human){
+ if(canUndo()&&!finished())ask('Starta nytt parti?',[['Ja, börja om',()=>reset(next,color)]])
+ else reset(next,color)
 }
 mode.onchange=()=>{
  const next=mode.selectedIndex===0
  mode.selectedIndex=solo?0:1
  restart(next)
+}
+side.onchange=()=>{
+ const color=side.value
+ side.value=human
+ restart(solo,color)
 }
 $('#restart').onclick=()=>restart(solo)
 $('#quit').onclick=()=>ask('Ge upp partiet?',[['Ge upp',()=>{resigned=true;choose(null)}]])
@@ -313,6 +374,6 @@ $('#undo').onclick=()=>{
  if(computer())game.undo()
  choose(null)
 }
-draw()
+reset()
 </script>
 </html>
