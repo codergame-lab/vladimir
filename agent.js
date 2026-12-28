@@ -6,6 +6,22 @@ const guns=[
  {name:'Titan',damage:65,delay:.15,price:740},
  {name:'Shotgun',damage:65,delay:.32,price:2000,pellets:5}
 ];
+const meleeWeapons=[
+ {name:'Nävar',damage:10,price:0,color:'#d2fffa',
+  art:'<path fill="#de8650" d="M14 9h20v10h-5v5H17v-6h-3z"/><path fill="#ffca91" d="M14 7h4v7h-4zm5-2h4v8h-4zm5 0h4v8h-4zm5 2h4v6h-4zm-5 7h10v4H24z"/>'},
+ {name:'Stridskniv',damage:25,price:500,color:'#65ffc0',
+  art:'<path fill="#687c91" d="M5 12h16v6H5z"/><path fill="#65ffc0" d="M8 12h2v6H8zm5 0h2v6h-2zm5-4h3v13h-3z"/><path fill="#91abbe" d="M21 10h23l-8 8H21z"/><path fill="#efffff" d="M21 15h15l8-5-8 8H21z"/>'},
+ {name:'Stridsyxa',damage:37,price:1100,color:'#ff984f',
+  art:'<path fill="#ac592d" d="M4 12h37v5H4z"/><path fill="#ff984f" d="M6 12h34v2H6z"/><path fill="#7892ad" d="M28 5h9v12l5 4-2 4H24l-2-4 6-4z"/><path fill="#ffffff" d="M22 21h20l-2 4H24z"/><path fill="#34445a" d="M28 10h9v7h-9z"/>'},
+ {name:'Plasmasvärd',damage:52,price:2200,color:'#cc81ff',
+  art:'<path fill="#8252ea" d="M14 9h27l6 5-6 5H14z"/><path fill="#fbeaff" d="M14 12h26l5 2-5 2H14z"/><path fill="#687c91" d="M2 12h12v5H2z"/><path fill="#cc81ff" d="M2 11h3v7H2zm9-5h4v16h-4z"/>'}
+];
+function equipMelee(i){
+ player.blade=i;
+ const weapon=meleeWeapons[i];
+ $('#equipped').textContent=weapon.name+' · '+weapon.damage;
+ $('#hit').textContent=weapon.name;
+}
 const species=[
  {name:'Krypare',hp:40,damage:10,speed:57,reward:20,color:'#8bef65',size:2.5},
  {name:'Jägare',hp:28,damage:7,speed:108,reward:24,color:'#ff657a',size:2.5},
@@ -18,7 +34,8 @@ let player,enemies,shots,particles,wave,remaining,spawn,breakTime,kills,mode,not
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const shop={x:480,y:109};
 function reset(){
- player={x:480,y:263,hp:100,armor:0,cash:0,ammo:36,gun:0,owned:new Set([0]),cool:0,inv:0,swing:0};
+ player={x:480,y:263,hp:100,armor:0,cash:0,ammo:36,gun:0,owned:new Set([0]),blades:new Set([0]),cool:0,inv:0,swing:0};
+ equipMelee(0);
  enemies=[]; shots=[]; particles=[];wave=1;kills=0;remaining=3;spawn=2;breakTime=0;
  mode='ready';noticeTime=0;aim=Math.PI/4;stride=0;clearControls();
  for(const gate of [0,1,2])addEnemy(gate,0);
@@ -70,24 +87,39 @@ const weaponArt=[
  '<path fill="#836044" d="M11 10h19v6H19l-2 7h-7l2-8H9z"/><path fill="#ffca59" d="M8 6h31v7H8z"/><path fill="#ffe9a2" d="M10 6h28v2H10z"/><path fill="#566575" d="M22 8h8v6h-8zm15-2h4v8h-4zM12 17h4v4h-4z"/>',
  '<path fill="#b35432" d="M2 14h6v-2h6v-2h7v5h-8l-8 5H2z"/><path fill="#a4bdce" d="M17 8h29v3H17zM19 12h23v2H19z"/><path fill="#495363" d="M13 9h11v7H13zM43 7h3v5h-3z"/><path fill="#ff864a" d="M25 12h12v4H25zM14 10h7v2h-7z"/><path fill="#763821" d="M27 13h1v3h-1zm3 0h1v3h-1zm3 0h1v3h-1z"/>'
 ];
-function products(){
+function products(closeCombat=false){
  const p=player;
- $('dialog p').textContent=p.cash+' kr  ·  '+p.ammo+' skott  ·  '+p.armor+'/100 rustning  ·  '+guns[p.gun].name;
+ $('dialog p').textContent=p.cash+' kr  ·  '+p.ammo+' skott  ·  '+p.armor+'/100 rustning  ·  '+guns[p.gun].name+'  ·  '+meleeWeapons[p.blade].name;
  $('#items').replaceChildren();
- function item(name,desc,cost,apply,owned,art){
+ const categories=document.createElement('div');
+ categories.id='categories';
+ for(const meleeTab of [false,true]){
+  const tab=document.createElement('button');
+  tab.textContent=meleeTab?'Närstrid':'Skjutvapen';
+  tab.setAttribute('aria-pressed',String(closeCombat===meleeTab));
+  tab.onclick=()=>products(meleeTab);
+  categories.append(tab);
+ }
+ $('#items').append(categories);
+ function item(name,desc,cost,apply,owned,art,available=false){
   const row=document.createElement('div'),button=document.createElement('button');
   row.className='row';row.innerHTML='<div>'+name+'<small>'+desc+'</small></div>';
   if(art)row.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 48 28" shape-rendering="crispEdges">'+art+'</svg>');
-  button.textContent=owned||cost+' kr';button.disabled=!!owned||p.cash<cost;
-  button.onclick=()=>{p.cash-=cost;apply();products()};
+  button.textContent=owned||(available?'Välj':cost+' kr');button.disabled=!!owned||p.cash<cost;
+  button.onclick=()=>{p.cash-=cost;apply();products(closeCombat)};
   row.append(button);$('#items').append(row);
  }
- item('Ammunition','+24 skott till alla vapen',40,()=>p.ammo+=24);
+ item('Ammunition','+24 skott till alla skjutvapen',40,()=>p.ammo+=24);
  item('Skyddsväst','Tar 100 skada innan den går sönder',240,()=>p.armor=100,p.armor>0?'På':'');
- guns.forEach((g,i)=>{
-  const desc=g.pellets?'5 hagel × 13 skada · Tränger igenom monster':g.damage+' skada per skott · '+(1/g.delay).toFixed(1).replace('.',',')+' skott/s';
-  item(g.name,desc,p.owned.has(i)?0:g.price,()=>{p.owned.add(i);p.gun=i},p.gun===i?'Utrustad':'',weaponArt[i]);
-  if(p.owned.has(i)&&p.gun!==i)$('#items').lastElementChild.querySelector('button').textContent='Välj';
+ const weapons=closeCombat?meleeWeapons:guns;
+ const owned=closeCombat?p.blades:p.owned;
+ weapons.forEach((g,i)=>{
+  const desc=closeCombat?g.damage+' skada per slag':g.pellets?'5 hagel × 13 skada · Tränger igenom monster':g.damage+' skada per skott · '+(1/g.delay).toFixed(1).replace('.',',')+' skott/s';
+  const equipped=(closeCombat?p.blade:p.gun)===i;
+  item(g.name,desc,owned.has(i)?0:g.price,()=>{
+   owned.add(i);
+   if(closeCombat)equipMelee(i);else p.gun=i;
+  },equipped?'Utrustad':'',closeCombat?g.art:weaponArt[i],owned.has(i));
  });
 }
 function blocked(x,y,r){
@@ -137,7 +169,7 @@ function melee(){
  if(mode!=='play'||player.swing>0)return;
  player.swing=.55;
  for(const m of enemies)if(m.hp>0&&dist(m,player)<65&&clear(m,player)){
-  hurt(m,22);if(!m.boss)move(m,(m.x-player.x)*.55,(m.y-player.y)*.55,14);
+  hurt(m,meleeWeapons[player.blade].damage);if(!m.boss)move(m,(m.x-player.x)*.55,(m.y-player.y)*.55,14);
  }
 }
 function shoot(){
@@ -634,7 +666,19 @@ function draw(){
  const boss=enemies.find(m=>m.boss);
  if(boss)drawBoss(boss,t);
  agent(p);
- if(p.swing>.32){c.strokeStyle='#d2fffa99';c.lineWidth=4;c.beginPath();c.arc(p.x,p.y,65*(.6-p.swing)*3.6,0,Math.PI*2);c.stroke()}
+ if(p.swing>.32){
+  const progress=(.55-p.swing)/.23;
+  c.save();c.translate(p.x,p.y);c.rotate(aim+progress*Math.PI*2);
+  c.strokeStyle=meleeWeapons[p.blade].color+'bb';c.lineWidth=4;
+  c.beginPath();c.arc(0,0,62,p.blade?-2:0,p.blade?0:Math.PI*2);c.stroke();
+  if(p.blade){
+   rect(19,-3,20,6,'#754a36');
+   rect(34,-5,28,10,meleeWeapons[p.blade].color);
+   if(p.blade===2)rect(47,-15,14,30,'#a8bbce');
+   rect(36,-2,26,4,'#fff');
+  }
+  c.restore();
+ }
  if(mode==='ready')label('▼',p.x,p.y-38,17,mint);
  for(const s of shots){glow(s.x,s.y,18,'#ffae22ad');for(let i=0;i<5;i++)rect(s.x-2-s.dx*i*.006,s.y-2-s.dy*i*.006,5,5,'#ffd07499');rect(s.x-2,s.y-2,4,4,'white')}
  for(const f of particles)if(f.text)label(f.text,f.x,f.y,24,f.color);else rect(f.x,f.y,4,4,f.color);

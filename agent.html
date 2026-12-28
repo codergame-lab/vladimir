@@ -24,6 +24,9 @@ dialog::backdrop{background:#02060cc9}
 dialog p{margin:13px 0;line-height:1.55;color:#b8d5dd}
 .row{border-top:1px solid #29414b;padding:10px 0}
 .row button{min-width:90px}
+#categories{display:flex;gap:8px;margin-bottom:12px}
+#categories button{flex:1}
+#categories [aria-pressed=true]{background:#65ffc0;color:#06181a}
 .row div{flex:1}
 .row svg{width:clamp(54px,17vw,104px);background:#071019;border:1px solid #273c49;border-radius:4px}
 @media(max-width:450px){dialog{padding:12px}.row{gap:6px}.row button{min-width:74px}}
@@ -43,7 +46,7 @@ small{display:block;color:#a6bbc9;margin-top:3px}
 <main>
 <header><h1>Operation <span>Nollpunkt</span></h1><button id="pause">Ⅱ Paus</button></header>
 <canvas width="960" height="540" aria-label="Forskningsbasen sedd uppifrån. Butiken finns i mitten vid övre väggen."></canvas>
-<footer><span><kbd>WASD / ↑↓←→</kbd> Gå</span><span><kbd>Mus</kbd> Sikta och skjut</span><span><kbd>Mellanslag</kbd> Närstrid</span><span><kbd>E</kbd> Butik</span><span><kbd>P</kbd> Paus</span></footer>
+<footer><span><kbd>WASD / ↑↓←→</kbd> Gå</span><span><kbd>Mus</kbd> Sikta och skjut</span><span><kbd>Mellanslag</kbd> <span id="equipped">Nävar</span></span><span><kbd>E</kbd> Butik</span><span><kbd>P</kbd> Paus</span></footer>
 <div id="touch">Dra för att gå<button id="hit">Närstrid</button><button id="buy">Butik</button>Dra för att skjuta</div>
 </main>
 <dialog><h2></h2><p></p><div id="items"></div><button id="resume">Fortsätt</button></dialog>
